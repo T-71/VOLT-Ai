@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b18">
+  <title>VØLT AI</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{color-scheme:dark;--bg:#07110f;--panel:#10211d;--line:#24443b;--cyan:#4de5df;--text:#e9f5f1;--muted:#9bb4ac}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#07110f,#0b201b);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
+    main{max-width:760px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{font-size:30px;letter-spacing:2px;margin:8px 0;color:var(--cyan)}.sub{color:var(--muted);margin:0 0 22px}
+    .status,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+    .status{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{border-radius:999px;padding:6px 10px;font-size:13px;background:#183c32}
+    .online{color:#8df2b1}.offline{color:#ffd27a}.panel h2{font-size:17px;margin:0 0 12px}
+    textarea,input{width:100%;border:1px solid var(--line);border-radius:10px;background:#081713;color:var(--text);padding:12px;font:inherit}
+    textarea{min-height:100px;resize:vertical}button{border:0;border-radius:10px;padding:11px 15px;background:var(--cyan);color:#06201d;font-weight:700;font:inherit;cursor:pointer}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.secondary{background:#1b3932;color:var(--text);border:1px solid var(--line)}
+    #saved{white-space:pre-wrap;color:var(--muted);line-height:1.5}.hint{font-size:13px;color:var(--muted);line-height:1.5}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>VØLT AI</h1><p class="sub">Personal assistant · Phase 1 prototype</p></div><span class="pill">LT / EN</span></div>
+  <section class="status">
+    <div><strong>Connection status</strong><div class="hint" id="statusText">Checking…</div></div>
+    <span class="pill" id="statusPill">…</span>
+  </section>
+  <section class="panel">
+    <h2>Local memory / Vietinė atmintis</h2>
+    <p class="hint">Šiame prototipe užrašai saugomi šiame įrenginyje. Jie lieka pasiekiami ir be interneto.</p>
+    <textarea id="memory" placeholder="Įrašyk svarbią informaciją… / Save a note…"></textarea>
+    <div class="row"><button id="save">Save memory</button><button class="secondary" id="load">Reload saved memory</button></div>
+    <p id="saved" aria-live="polite"></p>
+  </section>
+  <section class="panel">
+    <h2>Assistant status</h2>
+    <p id="modeText">Automatic switching is active.</p>
+    <p class="hint">Šiuo etapu automatiškai aptinkamas interneto ryšys. Tikras AI pokalbis, debesijos sinchronizavimas ir VoIP skambučiai bus prijungti vėlesniuose etapuose.</p>
+  </section>
+  <p class="hint">Privacy note: this prototype does not send your notes to a server. Do not save passwords or sensitive personal information here.</p>
+</main>
+<script>
+  const statusText = document.getElementById('statusText');
+  const statusPill = document.getElementById('statusPill');
+  const modeText = document.getElementById('modeText');
+  function updateConnection(){
+    const online = navigator.onLine;
+    statusText.textContent = online ? 'Internetas pasiekiamas / Internet available' : 'Nėra interneto / Offline';
+    statusPill.textContent = online ? 'ONLINE' : 'OFFLINE';
+    statusPill.className = 'pill ' + (online ? 'online' : 'offline');
+    modeText.textContent = online
+      ? 'Automatic switching: online connection detected. Cloud features can be enabled in a later phase.'
+      : 'Automatic switching: offline mode. Local notes remain available; cloud AI and VoIP are unavailable.';
+  }
+  window.addEventListener('online', updateConnection);
+  window.addEventListener('offline', updateConnection);
+  updateConnection();
+
+  const memory = document.getElementById('memory');
+  const saved = document.getElementById('saved');
+  document.getElementById('save').addEventListener('click', () => {
+    localStorage.setItem('volt_ai_local_memory', memory.value);
+    saved.textContent = 'Saved on this device. / Išsaugota šiame įrenginyje.';
+  });
+  document.getElementById('load').addEventListener('click', () => {
+    memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+    saved.textContent = 'Loaded from this device. / Užrašai įkelti.';
+  });
+  memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>

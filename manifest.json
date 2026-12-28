@@ -1,0 +1,10 @@
+{
+  "name": "VØLT AI",
+  "short_name": "VØLT AI",
+  "description": "Personal assistant prototype with automatic online/offline detection",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07110f",
+  "theme_color": "#071b18",
+  "lang": "lt"
+}
