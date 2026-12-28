@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="lt">
 <head>
@@ -7,70 +8,312 @@
   <title>VØLT AI</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    :root{color-scheme:dark;--bg:#07110f;--panel:#10211d;--line:#24443b;--cyan:#4de5df;--text:#e9f5f1;--muted:#9bb4ac}
-    *{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#07110f,#0b201b);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
-    main{max-width:760px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    h1{font-size:30px;letter-spacing:2px;margin:8px 0;color:var(--cyan)}.sub{color:var(--muted);margin:0 0 22px}
-    .status,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
-    .status{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{border-radius:999px;padding:6px 10px;font-size:13px;background:#183c32}
-    .online{color:#8df2b1}.offline{color:#ffd27a}.panel h2{font-size:17px;margin:0 0 12px}
-    textarea,input{width:100%;border:1px solid var(--line);border-radius:10px;background:#081713;color:var(--text);padding:12px;font:inherit}
-    textarea{min-height:100px;resize:vertical}button{border:0;border-radius:10px;padding:11px 15px;background:var(--cyan);color:#06201d;font-weight:700;font:inherit;cursor:pointer}
-    .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.secondary{background:#1b3932;color:var(--text);border:1px solid var(--line)}
-    #saved{white-space:pre-wrap;color:var(--muted);line-height:1.5}.hint{font-size:13px;color:var(--muted);line-height:1.5}
+    :root {
+      color-scheme: dark;
+      --bg:#07110f; --panel:#10211d; --line:#24443b;
+      --cyan:#4de5df; --text:#e9f5f1; --muted:#9bb4ac;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; background:linear-gradient(150deg,#07110f,#0b201b);
+      color:var(--text); font:16px system-ui,sans-serif; min-height:100vh;
+    }
+    main { max-width:760px; margin:auto; padding:24px 16px 48px }
+    h1 { font-size:30px; letter-spacing:2px; margin:8px 0; color:var(--cyan) }
+    h2 { font-size:17px; margin:0 0 12px }
+    .sub,.hint { color:var(--muted) }
+    .sub { margin:0 0 22px }
+    .hint { font-size:13px; line-height:1.5 }
+    .panel,.status {
+      background:var(--panel); border:1px solid var(--line);
+      border-radius:16px; padding:16px; margin:14px 0;
+    }
+    .status { display:flex; justify-content:space-between; align-items:center; gap:12px }
+    .pill { border-radius:999px; padding:6px 10px; font-size:13px; background:#183c32 }
+    .online { color:#8df2b1 }
+    .offline { color:#ffd27a }
+    input,textarea {
+      width:100%; border:1px solid var(--line); border-radius:10px;
+      background:#081713; color:var(--text); padding:12px;
+      font:inherit; margin:5px 0;
+    }
+    textarea { min-height:120px; resize:vertical }
+    button {
+      border:0; border-radius:10px; padding:11px 15px;
+      background:var(--cyan); color:#06201d; font-weight:700;
+      font:inherit; cursor:pointer;
+    }
+    button:disabled { opacity:.5; cursor:not-allowed }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px }
+    .secondary { background:#1b3932; color:var(--text); border:1px solid var(--line) }
+    #message { white-space:pre-wrap; color:var(--muted); line-height:1.5 }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:12px }
   </style>
 </head>
 <body>
 <main>
-  <div class="top"><div><h1>VØLT AI</h1><p class="sub">Personal assistant · Phase 1 prototype</p></div><span class="pill">LT / EN</span></div>
+  <div class="top">
+    <div>
+      <h1>VØLT AI</h1>
+      <p class="sub">Personal assistant · Phase 1</p>
+    </div>
+    <span class="pill">LT / EN</span>
+  </div>
+
   <section class="status">
-    <div><strong>Connection status</strong><div class="hint" id="statusText">Checking…</div></div>
+    <div>
+      <strong>Connection status</strong>
+      <div class="hint" id="statusText">Checking…</div>
+    </div>
     <span class="pill" id="statusPill">…</span>
   </section>
+
   <section class="panel">
-    <h2>Local memory / Vietinė atmintis</h2>
-    <p class="hint">Šiame prototipe užrašai saugomi šiame įrenginyje. Jie lieka pasiekiami ir be interneto.</p>
-    <textarea id="memory" placeholder="Įrašyk svarbią informaciją… / Save a note…"></textarea>
-    <div class="row"><button id="save">Save memory</button><button class="secondary" id="load">Reload saved memory</button></div>
-    <p id="saved" aria-live="polite"></p>
+    <h2>Account / Paskyra</h2>
+    <p class="hint">Prisijunk su ta pačia paskyra visuose įrenginiuose.</p>
+    <input id="email" type="email" placeholder="Email address">
+    <input id="password" type="password" placeholder="Password">
+    <div class="row">
+      <button id="signup">Create account</button>
+      <button id="login">Sign in</button>
+      <button id="logout" class="secondary" hidden>Sign out</button>
+    </div>
+    <p id="accountStatus" class="hint">Not signed in.</p>
   </section>
+
+  <section class="panel">
+    <h2>Cloud memory / Debesijos atmintis</h2>
+    <p class="hint">
+      Prisijungus atmintis saugoma Supabase debesyje ir pasiekiama
+      kituose įrenginiuose. Be interneto naudojama vietinė kopija.
+    </p>
+    <textarea id="memory" placeholder="Įrašyk svarbią informaciją…"></textarea>
+    <div class="row">
+      <button id="save">Save memory</button>
+      <button id="load" class="secondary">Load memory</button>
+    </div>
+    <p id="message" aria-live="polite"></p>
+  </section>
+
   <section class="panel">
     <h2>Assistant status</h2>
     <p id="modeText">Automatic switching is active.</p>
-    <p class="hint">Šiuo etapu automatiškai aptinkamas interneto ryšys. Tikras AI pokalbis, debesijos sinchronizavimas ir VoIP skambučiai bus prijungti vėlesniuose etapuose.</p>
+    <p class="hint">
+      Cloud memory is enabled when you are online and signed in.
+      Offline local memory remains available on this device.
+      AI chat and VoIP are not connected yet.
+    </p>
   </section>
-  <p class="hint">Privacy note: this prototype does not send your notes to a server. Do not save passwords or sensitive personal information here.</p>
+
+  <p class="hint">
+    Security: never save passwords or sensitive personal information
+    in assistant memory.
+  </p>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const statusText = document.getElementById('statusText');
-  const statusPill = document.getElementById('statusPill');
-  const modeText = document.getElementById('modeText');
-  function updateConnection(){
+  const SUPABASE_URL = 'https://aqqzrhamejihylvhoryj.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_xz8RIIpmepeFGBePMWg-mw_15GS3eVc';
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = id => document.getElementById(id);
+  const memory = $('memory');
+
+  function updateConnection() {
     const online = navigator.onLine;
-    statusText.textContent = online ? 'Internetas pasiekiamas / Internet available' : 'Nėra interneto / Offline';
-    statusPill.textContent = online ? 'ONLINE' : 'OFFLINE';
-    statusPill.className = 'pill ' + (online ? 'online' : 'offline');
-    modeText.textContent = online
-      ? 'Automatic switching: online connection detected. Cloud features can be enabled in a later phase.'
-      : 'Automatic switching: offline mode. Local notes remain available; cloud AI and VoIP are unavailable.';
+    $('statusText').textContent = online
+      ? 'Internetas pasiekiamas / Internet available'
+      : 'Nėra interneto / Offline';
+
+    $('statusPill').textContent = online ? 'ONLINE' : 'OFFLINE';
+    $('statusPill').className = 'pill ' + (online ? 'online' : 'offline');
+
+    $('modeText').textContent = online
+      ? 'Automatic switching: online connection detected.'
+      : 'Automatic switching: offline mode. Local memory is available.';
   }
+
   window.addEventListener('online', updateConnection);
   window.addEventListener('offline', updateConnection);
   updateConnection();
 
-  const memory = document.getElementById('memory');
-  const saved = document.getElementById('saved');
-  document.getElementById('save').addEventListener('click', () => {
-    localStorage.setItem('volt_ai_local_memory', memory.value);
-    saved.textContent = 'Saved on this device. / Išsaugota šiame įrenginyje.';
+  function showMessage(text) {
+    $('message').textContent = text;
+  }
+
+  function showAccount(user) {
+    $('accountStatus').textContent = user
+      ? 'Signed in: ' + user.email
+      : 'Not signed in.';
+    $('logout').hidden = !user;
+  }
+
+  async function getUser() {
+    const { data, error } = await db.auth.getUser();
+    if (error) throw error;
+    return data.user;
+  }
+
+  $('signup').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+    const password = $('password').value;
+
+    if (!email || !password) {
+      $('accountStatus').textContent = 'Enter email and password.';
+      return;
+    }
+
+    const { data, error } = await db.auth.signUp({ email, password });
+
+    $('accountStatus').textContent = error
+      ? error.message
+      : data.session
+        ? 'Account created. You are signed in.'
+        : 'Account created. Check your email to confirm registration.';
   });
-  document.getElementById('load').addEventListener('click', () => {
-    memory.value = localStorage.getItem('volt_ai_local_memory') || '';
-    saved.textContent = 'Loaded from this device. / Užrašai įkelti.';
+
+  $('login').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+    const password = $('password').value;
+
+    if (!email || !password) {
+      $('accountStatus').textContent = 'Enter email and password.';
+      return;
+    }
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email, password
+    });
+
+    if (error) {
+      $('accountStatus').textContent = error.message;
+      return;
+    }
+
+    showAccount(data.user);
+    await loadMemory();
   });
-  memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+
+  $('logout').addEventListener('click', async () => {
+    const { error } = await db.auth.signOut();
+    $('accountStatus').textContent = error ? error.message : 'Signed out.';
+    showAccount(null);
+  });
+
+  async function saveMemory() {
+    const content = memory.value;
+
+    // Always keep a local copy for offline use.
+    localStorage.setItem('volt_ai_local_memory', content);
+
+    if (!navigator.onLine) {
+      showMessage('Saved locally. Cloud sync will be available when online.');
+      return;
+    }
+
+    try {
+      const user = await getUser();
+      if (!user) {
+        showMessage('Saved locally. Sign in to sync with the cloud.');
+        return;
+      }
+
+      const { data: existing, error: readError } = await db
+        .from('memories')
+        .select('id')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (readError) throw readError;
+
+      let result;
+
+      if (existing && existing.length > 0) {
+        result = await db
+          .from('memories')
+          .update({ content, updated_at: new Date().toISOString() })
+          .eq('id', existing[0].id)
+          .eq('user_id', user.id);
+      } else {
+        result = await db
+          .from('memories')
+          .insert({ content, user_id: user.id });
+      }
+
+      if (result.error) throw result.error;
+      showMessage('Cloud memory saved successfully.');
+    } catch (error) {
+      showMessage('Cloud save failed: ' + error.message +
+        '\nYour local copy is still saved.');
+    }
+  }
+
+  async function loadMemory() {
+    if (!navigator.onLine) {
+      memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+      showMessage('Loaded local memory. You are offline.');
+      return;
+    }
+
+    try {
+      const user = await getUser();
+
+      if (!user) {
+        memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+        showMessage('Loaded local memory. Sign in for cloud memory.');
+        return;
+      }
+
+      const { data, error } = await db
+        .from('memories')
+        .select('content')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        memory.value = data[0].content;
+        localStorage.setItem('volt_ai_local_memory', memory.value);
+        showMessage('Loaded from cloud memory.');
+      } else {
+        memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+        showMessage('No cloud memory yet. Local copy loaded.');
+      }
+    } catch (error) {
+      memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+      showMessage('Cloud load failed: ' + error.message);
+    }
+  }
+
+  $('save').addEventListener('click', saveMemory);
+  $('load').addEventListener('click', loadMemory);
+
+  db.auth.onAuthStateChange((_event, session) => {
+    showAccount(session?.user || null);
+  });
+
+  (async () => {
+    try {
+      const user = await getUser();
+      showAccount(user);
+      if (user) await loadMemory();
+      else {
+        memory.value = localStorage.getItem('volt_ai_local_memory') || '';
+      }
+    } catch (error) {
+      showMessage('Could not check account: ' + error.message);
+    }
+  })();
+
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
   }
 </script>
 </body>
