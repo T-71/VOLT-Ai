@@ -94,6 +94,21 @@
     </div>
     <p id="message" aria-live="polite"></p>
   </section>
+  
+<section class="panel">
+  <h2>Reminders / Priminimai</h2>
+  <input id="reminderTitle" type="text"
+    placeholder="Priminimo pavadinimas">
+  <input id="reminderTime" type="datetime-local">
+  <div class="row">
+    <button id="addReminder">Add reminder</button>
+    <button id="enableNotifications" class="secondary">
+      Enable notifications
+    </button>
+  </div>
+  <p id="reminderStatus" class="hint"></p>
+  <div id="reminderList"></div>
+</section>
 
   <section class="panel">
     <h2>Assistant status</h2>
